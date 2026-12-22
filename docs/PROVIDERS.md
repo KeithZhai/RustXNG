@@ -208,6 +208,6 @@ TinyFish's web search API for agents. Results use the API's snippets and, when p
 its publication dates. Paging maps pages 1–11 to the API's `page` 0–10, and time ranges map to
 `recency_minutes`. Location and language are not sent, so results default to US/English;
 language and safe-search filters are not advertised. Queries longer than 2,000 characters are cut
-to the API's limit. Requests send `X-TF-Client-Name: rustxng`. This optional adapter does not
+to the API's limit. Requests send `X-TF-Client-Name: rustxng`. Like every engine, TinySearch gets the adaptive per-engine budget (twice its recent latency, within its 15-second `timeout`) inside the request's `timeout_limit` (3 seconds by default); if it reports `Timeout`, raise `timeout_limit` for that request. This optional adapter does not
 enable TinySearch in Standard, Clean, or Full by default. API access does not grant rights to
 third-party source content; operators remain responsible for their use.
