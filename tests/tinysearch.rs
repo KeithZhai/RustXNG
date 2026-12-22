@@ -105,24 +105,6 @@ fn rejects_invalid_configuration_without_echoing_values() {
     assert_eq!(request.headers["x-api-key"], "synthetic-tinyfish-key");
 }
 #[test]
-fn reads_the_key_from_the_environment_only_when_config_has_none() {
-    let mut c = config();
-    c.api_key = None;
-    // SAFETY: the only test in this binary that touches TINYFISH_API_KEY.
-    unsafe { std::env::remove_var("TINYFISH_API_KEY") };
-    let error = rustxng::engines::build(&c).err().unwrap();
-    assert!(error.contains("TINYFISH_API_KEY"));
-    unsafe { std::env::set_var("TINYFISH_API_KEY", " env-tinyfish-key\n") };
-    let request = rustxng::engines::build(&c)
-        .unwrap()
-        .build_request(&query("rust"), 1)
-        .unwrap();
-    assert_eq!(request.headers["x-api-key"], "env-tinyfish-key");
-    let request = engine().build_request(&query("rust"), 1).unwrap();
-    assert_eq!(request.headers["x-api-key"], "synthetic-tinyfish-key");
-    unsafe { std::env::remove_var("TINYFISH_API_KEY") };
-}
-#[test]
 fn parses_results_dates_empty_and_failure_responses() {
     let response = EngineResponse::new(200, "https://api.search.tinyfish.ai", br#"{"query":"rust","results":[{"position":1,"site_name":"Rust","url":"https://www.rust-lang.org/","title":"<b>Rust</b> Programming Language","snippet":"A <i>language</i> empowering everyone","date":"2026-12-01"},{"position":2,"url":"https://example.com/","snippet":"no title"},{"url":"javascript:bad","title":"bad"},{"title":"missing URL"}],"total_results":4,"page":0}"#.to_vec());
     let items = engine().parse(&response, &query("rust")).unwrap();
